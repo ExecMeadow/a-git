@@ -1,13 +1,15 @@
-# vgit
+# a-git
 
-`vgit` is an accessible Git interface prototype.
+`a-git` is a prototype for an accessible Git interface.
 
-The command engine for `vgit` is frontend-neutral. The terminal CLI today and future graphical UI both consume the same command contracts and results.
+The command engine for `a-git` is frontend-neutral. The terminal CLI today and future graphical UI both consume the same command contracts and results.
 
 ## Requirements
 
-- Node.js 18 or later
-- Git (for contributors to run integration tests)
+Contributors must have:
+
+- Node.js 18 or later and
+- Git (to run integration tests).
 
 ## Accessibility
 
@@ -32,22 +34,25 @@ Currently, there are 12 available commands:
 - tag show <tag-name>
 - stash list
 
-To discover commands, simply run the program without any arguments.
+To discover commands, simply run `a-git` without any arguments.
 
 ## Get Started
 
-Note: the program is still under development so some commands might not work as expected.
+Warning: the program is still under development so some commands might not work as expected.
 
-After cloning the repository, execute the following:
+Clone the repository, navigate to the root directory, then execute the following:
 
 ```bash
 npm install
 npm run build
-node dist/cli.js
 ```
+
+Inside the project directory, run `node dist/cli.js`.
+
+To run `a-git` from any directory, you must first create a symbolic link by running `npm link`.
 
 ## Development
 
 For testing, use `npm run test`.
 
-For running the CLI, use `npm run start -- `.
+For running the CLI, use `npm run start --`.

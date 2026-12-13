@@ -7,6 +7,8 @@ import { verify as uiVerify } from "../src/terminal-ui/validation.js";
 import getUserInput from "../src/cli/getUserInput.js";
 import terminalUIMap from "../src/terminal-ui/terminalUIMap.js";
 
+import { program } from "../src/cli/commandTree.js";
+
 test("Architecture(engine): reject unknown input fields.", () => {
   const inputSchema = { branchName: { isRequired: true, isValid: () => true } };
   const result = engineVerify.isValidUserInput(
@@ -21,7 +23,7 @@ test("Architecture(CLI): reject duplicate command IDs across domains.", () => {
     type: "command",
     id,
     description: "command description",
-    usage: "vgit usage",
+    usage: `${program} usage`,
   });
   const tree = {
     type: "root",
@@ -118,7 +120,7 @@ test("Architecture(CLI): map CLI positionals using the command input contract.",
 test("Architecture(UI): accept every semantic terminal-output variant.", () => {
   const result = uiVerify.areValidTerminalOutputs([
     { type: "heading", value: "Branches" },
-    { type: "label-value", label: "Usage", value: "vgit branch list" },
+    { type: "label-value", label: "Usage", value: `${program} branch list` },
     { type: "list", style: "indented", values: ["main"] },
     { type: "text", value: "Done." },
   ]);

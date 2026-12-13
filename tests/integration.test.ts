@@ -368,7 +368,7 @@ test("Integration(tag): edge cases.", { skip }, () => {
     // Show a tag that does not exist:
     const resultOfShow_DNE = spawnVgit(tempRepo, "tag", "show", "tag_DNE");
     assert.match(resultOfShow_DNE.stderr, /Tag 'tag_DNE' does not exist.\n$/);
-    assertError(resultOfDelete_DNE);
+    assertError(resultOfShow_DNE);
 
     // Create a tag whose name already exists:
     spawnVgit(tempRepo, "tag", "create", "lightweight", "tagA");
@@ -595,7 +595,7 @@ test("Integration(CLI): edge cases.", () => {
     const missingInputs = spawnVgit(tempRepo, "tag", "create", "annotated");
     assert.match(
       missingInputs.stderr,
-      /^Error: invalid user input. Missing input value for field: 'tagName'.\nUsage: vgit tag create annotated <tag-name> <tag-message>\n$/,
+      /^Error: invalid user input. Missing input value for field: 'tagName'.\nUsage: a-git tag create annotated <tag-name> <tag-message>\n$/,
     );
     assertError(missingInputs);
 
@@ -603,7 +603,7 @@ test("Integration(CLI): edge cases.", () => {
     const extraInputs = spawnVgit(tempRepo, "branch", "list", "extra");
     assert.match(
       extraInputs.stderr,
-      /^Error: invalid number of arguments. Input cannot exceed 0 arguments.\nUsage: vgit branch list\n$/,
+      /^Error: invalid number of arguments. Input cannot exceed 0 arguments.\nUsage: a-git branch list\n$/,
     );
     assertError(extraInputs);
   } finally {

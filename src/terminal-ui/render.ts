@@ -7,6 +7,8 @@ import {
 } from "../types.js";
 import { getTerminalUI } from "./terminalUIMap.js";
 
+import { program } from "../cli/commandTree.js";
+
 export default function renderCommandResponse<ID extends GitCommandID>(
   id: ID,
   commandOutput: IO[ID]["output"],
@@ -87,7 +89,7 @@ export function renderProgramUsage() {
     {
       type: "label-value",
       label: "Usage",
-      value: "vgit [ --help | <command> [--help] | <domain> [--help] ]",
+      value: `${program} [ <command> [--help] | <domain> [--help] ]`,
     },
   ]);
 }

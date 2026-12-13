@@ -1,14 +1,14 @@
 {
-  "name": "vgit",
+  "name": "@execmeadow/a-git",
   "version": "0.0.1",
   "description": "",
-  "homepage": "https://github.com/ExecMeadow/vgit#readme",
+  "homepage": "https://github.com/ExecMeadow/a-git#readme",
   "bugs": {
-    "url": "https://github.com/ExecMeadow/vgit/issues"
+    "url": "https://github.com/ExecMeadow/a-git/issues"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ExecMeadow/vgit.git"
+    "url": "git+https://github.com/ExecMeadow/a-git.git"
   },
   "license": "MIT",
   "author": "Amira Basyouni",
@@ -22,7 +22,7 @@
     "start": "tsx ./src/cli.ts"
   },
   "bin": {
-    "vgit": "./dist/cli.js"
+    "a-git": "./dist/cli.js"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

@@ -1,6 +1,12 @@
 import { CLICommandTree } from "../types.js";
 
-const program = "vgit";
+/*const config = {
+  list: {},
+  set: {},
+  get: {},
+} satisfies CLITreeNode;*/
+
+export const program = "a-git";
 const commandTree: CLICommandTree = {
   type: "root",
   description: "Root of git command tree",
@@ -37,9 +43,26 @@ const commandTree: CLICommandTree = {
       description: "rename a branch",
       usage: `${program} branch rename <current-branch-name> <new-branch-name>`,
     },
-    //merge: { leaf },
     //track: { leaf },
+    //config,
+    //push: { leaf },
   },
+  /*remote: {
+    //list: {},
+    //create: {},
+    //delete: {},
+    //fetch: {},
+    //config,
+  },*/
+  /* system: { config },
+   * global: { config },
+   * local: { config },*/
+  /*commit: {
+    //create: {},
+    //ammend: {},
+    //signoff: {},
+    //show: {},
+  },*/
   tag: {
     type: "domain",
     description: "manage tags",
@@ -77,6 +100,7 @@ const commandTree: CLICommandTree = {
       description: "show tag metadata",
       usage: `${program} tag show <tag-name>`,
     },
+    //push: { leaf },
   },
   stash: {
     type: "domain",
@@ -96,7 +120,9 @@ const commandTree: CLICommandTree = {
     id: "status",
     description:
       "display head status, up to date status, and working tree status",
-    usage: "vgit status",
+    usage: `${program} status`,
   },
+  //stage: {},
+  //unstage: {}
 };
 export default commandTree;

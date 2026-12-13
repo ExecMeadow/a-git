@@ -54,7 +54,7 @@ if (uiError) {
   handleError(uiError, "invalid terminal UI map. ");
 }
 
-// Start CLI.
+// Parse CLI arguments.
 const { positionals, values: flagValues } = parseArgs({
   args: process.argv.slice(2),
   options: {
