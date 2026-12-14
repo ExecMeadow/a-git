@@ -6,9 +6,9 @@ The command engine for `a-git` is frontend-neutral. The terminal CLI today and f
 
 ## Requirements
 
-Contributors must have:
+Contributors must have installed:
 
-- Node.js 18 or later and
+- Node.js 20 or later (to use development tools) and
 - Git (to run integration tests).
 
 ## Accessibility

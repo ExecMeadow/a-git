@@ -220,6 +220,25 @@ test("Integration(branch): edge cases.", { skip }, () => {
     );
     assertError(resultOfDelete);
 
+    // Delete unmerged branch:
+    spawnVgit(tempRepo, "branch", "create", "feat");
+    spawnVgit(tempRepo, "branch", "switch", "feat");
+    writeToFile(tempRepo, "fileA.txt", "Fix: A.");
+    stageFile(tempRepo, "fileA.txt");
+    commit(tempRepo);
+    spawnVgit(tempRepo, "branch", "switch", "main");
+    const resultOfDelete_unmerged = spawnVgit(
+      tempRepo,
+      "branch",
+      "delete",
+      "feat",
+    );
+    assert.match(
+      resultOfDelete_unmerged.stderr,
+      /Cannot delete an unmerged branch. Branch 'feat' is not fully merged.\n$/,
+    );
+    assertError(resultOfDelete_unmerged);
+
     // Rename a branch to an already existing name.
     vgit(tempRepo, "branch", "create", "test-branch");
     const resultOfRename = spawnVgit(

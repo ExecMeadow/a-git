@@ -3,6 +3,7 @@ import {
   GitCommand,
   GitCommandID,
   EnvironmentContext as EnvContext,
+  Error,
 } from "../types.js";
 
 import git from "isomorphic-git";
@@ -41,20 +42,163 @@ function stripTagMessage(message: string, commentChar = "#") {
 }
 */
 
-async function verifyInitCommit(context: EnvContext) {
-  const { fs, dir } = context;
-  try {
+const assert = {
+  async initCommitExists(context: EnvContext): Promise<{ error?: Error }> {
+    const { fs, dir } = context;
+    try {
+      const branchList = await git.listBranches({ fs, dir });
+      if (branchList.length === 0) {
+        return {
+          error: {
+            code: "FAILED_EXECUTION",
+            message: "No commit object found.",
+          },
+        };
+      }
+    } catch (err: unknown) {
+      return { error: { code: "FAILED_EXECUTION", message: `${err}` } };
+    }
+    return {};
+  },
+  async branchExists(
+    context: EnvContext,
+    branchName: string,
+  ): Promise<{ error?: Error }> {
+    const { fs, dir } = context;
     const branchList = await git.listBranches({ fs, dir });
-    if (branchList.length === 0) {
+    if (!branchList.includes(branchName)) {
       return {
-        error: { code: "FAILED_EXECUTION", message: "No commit object found." },
+        error: {
+          code: "FAILED_EXECUTION",
+          message: `Branch '${branchName}' does not exist.`,
+        },
       };
     }
-  } catch (err: unknown) {
-    return { error: { code: "FAILED_EXECUTION", message: `${err}` } };
-  }
-  return {};
-}
+    return {};
+  },
+  async branchDNE(
+    context: EnvContext,
+    branchName: string,
+  ): Promise<{ error?: Error }> {
+    const { fs, dir } = context;
+    const branchList = await git.listBranches({ fs, dir });
+    if (branchList.includes(branchName)) {
+      return {
+        error: {
+          code: "FAILED_EXECUTION",
+          message: `Branch name '${branchName}' is already in use.`,
+        },
+      };
+    }
+    return {};
+  },
+  async tagExists(
+    context: EnvContext,
+    tagName: string,
+  ): Promise<{ error?: Error }> {
+    const { fs, dir } = context;
+    const tagList = await git.listTags({ fs, dir });
+    if (!tagList.includes(tagName)) {
+      return {
+        error: {
+          code: "FAILED_EXECUTION",
+          message: `Tag '${tagName}' does not exist.`,
+        },
+      };
+    }
+    return {};
+  },
+  async tagDNE(
+    context: EnvContext,
+    tagName: string,
+  ): Promise<{ error?: Error }> {
+    const { fs, dir } = context;
+    const tagList = await git.listTags({ fs, dir });
+    if (tagList.includes(tagName)) {
+      return {
+        error: {
+          code: "FAILED_EXECUTION",
+          message: `Tag name '${tagName}' is already in use.`,
+        },
+      };
+    }
+    return {};
+  },
+  async branchIsMerged(
+    context: EnvContext,
+    branchName: string,
+  ): Promise<{ error?: Error }> {
+    const { fs, dir } = context;
+    const remote = await git.getConfig({
+      fs,
+      dir,
+      path: `branch.${branchName}.remote`,
+    });
+    const remoteBranch = await git.getConfig({
+      fs,
+      dir,
+      path: `branch.${branchName}.merge`,
+    });
+
+    let target = "HEAD";
+    const validRemoteAndBranch = remote && remoteBranch;
+    if (validRemoteAndBranch) {
+      const isLocalRemote = remote === ".";
+      const remoteBranchName = remoteBranch.replace(/^refs\/heads\//, "");
+      target = isLocalRemote
+        ? remoteBranch
+        : `refs/remotes/${remote}/${remoteBranchName}`;
+    }
+
+    const ancestor_oid = await git.resolveRef({
+      fs,
+      dir,
+      ref: `refs/heads/${branchName}`,
+    });
+    const target_oid = await git.resolveRef({ fs, dir, ref: target });
+    const isMerged =
+      ancestor_oid === target_oid ||
+      (await git.isDescendent({
+        fs,
+        dir,
+        oid: target_oid,
+        ancestor: ancestor_oid,
+        depth: -1,
+      }));
+
+    if (!isMerged) {
+      return {
+        error: {
+          code: "FAILED_EXECUTION",
+          message: `Branch '${branchName}' is not fully merged.`,
+        },
+      };
+    }
+    return {};
+  },
+  async isNotCurrentBranch(
+    context: EnvContext,
+    branchName: string,
+  ): Promise<{ error?: Error }> {
+    const { fs, dir } = context;
+    const currentBranch = await git.currentBranch({
+      fs,
+      dir,
+      test: true,
+      fullname: false,
+    });
+
+    if (currentBranch === branchName) {
+      return {
+        error: {
+          code: "FAILED_EXECUTION",
+          message: `You are currently on branch: '${currentBranch}'.`,
+        },
+      };
+    }
+    return {};
+  },
+};
 
 const gitCommandRegistry: { [ID in GitCommandID]: GitCommand<ID> } = {
   /* Branch */
@@ -77,7 +221,7 @@ const gitCommandRegistry: { [ID in GitCommandID]: GitCommand<ID> } = {
     const { fs, dir } = context;
     const { branchName: givenBranchName } = commandInput;
     try {
-      const { error: initError } = await verifyInitCommit(context);
+      const { error: initError } = await assert.initCommitExists(context);
       if (initError) {
         return {
           error: {
@@ -100,27 +244,36 @@ const gitCommandRegistry: { [ID in GitCommandID]: GitCommand<ID> } = {
     const { branchName: givenBranchName } = commandInput;
     try {
       // Check that branch exists:
-      const branchList = await git.listBranches({ fs, dir });
-      if (!branchList.includes(givenBranchName)) {
+      const { error: DNE_error } = await assert.branchExists(
+        context,
+        givenBranchName,
+      );
+      if (DNE_error) {
+        return { error: DNE_error };
+      }
+      // Check that we are not deleting the current branch:
+      const { error: isCurrent_error } = await assert.isNotCurrentBranch(
+        context,
+        givenBranchName,
+      );
+      if (isCurrent_error) {
         return {
           error: {
             code: "FAILED_EXECUTION",
-            message: `Branch '${givenBranchName}' does not exist.`,
+            message: `Cannot delete a checked out branch. ${isCurrent_error.message}`,
           },
         };
       }
-      // Check that we are not deleting the current branch:
-      const currentBranch = await git.currentBranch({
-        fs,
-        dir,
-        test: true,
-        fullname: false,
-      });
-      if (currentBranch === givenBranchName) {
+      // Check that we are not deleting a branch with unmerged commits:
+      const { error: mergeError } = await assert.branchIsMerged(
+        context,
+        givenBranchName,
+      );
+      if (mergeError) {
         return {
           error: {
             code: "FAILED_EXECUTION",
-            message: `Cannot delete a checked out branch. You are currently on branch: '${givenBranchName}'.`,
+            message: `Cannot delete an unmerged branch. ${mergeError.message}`,
           },
         };
       }
@@ -146,16 +299,14 @@ const gitCommandRegistry: { [ID in GitCommandID]: GitCommand<ID> } = {
     const { branchName: givenBranchName } = commandInput;
     try {
       // Check that branch exists:
-      const branchList = await git.listBranches({ fs, dir });
-      if (!branchList.includes(givenBranchName)) {
-        return {
-          error: {
-            code: "FAILED_EXECUTION",
-            message: `Branch '${givenBranchName}' does not exist.`,
-          },
-        };
+      const { error: DNE_error } = await assert.branchExists(
+        context,
+        givenBranchName,
+      );
+      if (DNE_error) {
+        return { error: DNE_error };
       }
-      // Rename branch:
+      // Switch to branch:
       await git.checkout({ fs, dir, ref: givenBranchName });
       return {
         data: { switchedToBranchName: givenBranchName },
@@ -171,24 +322,21 @@ const gitCommandRegistry: { [ID in GitCommandID]: GitCommand<ID> } = {
     const { fs, dir } = context;
     const { currentBranchName, newBranchName } = commandInput;
     try {
-      const branchList = await git.listBranches({ fs, dir });
       // Check that the current branch exists:
-      if (!branchList.includes(currentBranchName)) {
-        return {
-          error: {
-            code: "FAILED_EXECUTION",
-            message: `Branch '${currentBranchName}' does not exist.`,
-          },
-        };
+      const { error: DNE_error } = await assert.branchExists(
+        context,
+        currentBranchName,
+      );
+      if (DNE_error) {
+        return { error: DNE_error };
       }
       // Check that the new branch name does not already exist:
-      if (branchList.includes(newBranchName)) {
-        return {
-          error: {
-            code: "FAILED_EXECUTION",
-            message: `Branch name '${newBranchName}' is already in use.`,
-          },
-        };
+      const { error: AE_error } = await assert.branchDNE(
+        context,
+        newBranchName,
+      );
+      if (AE_error) {
+        return { error: AE_error };
       }
       // Rename branch:
       await git.renameBranch({
@@ -225,7 +373,8 @@ const gitCommandRegistry: { [ID in GitCommandID]: GitCommand<ID> } = {
     const { fs, dir } = context;
     const { tagName: givenTagName } = commandInput;
     try {
-      const { error: initError } = await verifyInitCommit(context);
+      // Check that a commit object exists:
+      const { error: initError } = await assert.initCommitExists(context);
       if (initError) {
         return {
           error: {
@@ -235,15 +384,11 @@ const gitCommandRegistry: { [ID in GitCommandID]: GitCommand<ID> } = {
         };
       }
       // Check that tag name does not already exist:
-      const tagList = await git.listTags({ fs, dir });
-      if (tagList.includes(givenTagName)) {
-        return {
-          error: {
-            code: "FAILED_EXECUTION",
-            message: `Tag name '${givenTagName}' is already in use.`,
-          },
-        };
+      const { error: existsError } = await assert.tagDNE(context, givenTagName);
+      if (existsError) {
+        return { error: existsError };
       }
+      // Create lightweight tag:
       await git.tag({ fs, dir, ref: givenTagName });
       return { data: { createdTagName: givenTagName } };
     } catch (err: unknown) {
@@ -254,7 +399,7 @@ const gitCommandRegistry: { [ID in GitCommandID]: GitCommand<ID> } = {
     const { fs, dir } = context;
     const { tagName: givenTagName, tagMessage: givenTagMessage } = commandInput;
     try {
-      const { error: initError } = await verifyInitCommit(context);
+      const { error: initError } = await assert.initCommitExists(context);
       if (initError) {
         return {
           error: {
@@ -264,15 +409,14 @@ const gitCommandRegistry: { [ID in GitCommandID]: GitCommand<ID> } = {
         };
       }
       // Check that tag name does not already exist:
-      const tagList = await git.listTags({ fs, dir });
-      if (tagList.includes(givenTagName)) {
-        return {
-          error: {
-            code: "FAILED_EXECUTION",
-            message: `Tag name '${givenTagName}' is already in use.`,
-          },
-        };
+      const { error: exists_error } = await assert.tagDNE(
+        context,
+        givenTagName,
+      );
+      if (exists_error) {
+        return { error: exists_error };
       }
+      // Create annotated tag:
       await git.annotatedTag({
         fs,
         dir,
@@ -294,14 +438,12 @@ const gitCommandRegistry: { [ID in GitCommandID]: GitCommand<ID> } = {
     const { tagName: givenTagName } = commandInput;
     try {
       // Check that tag exists:
-      const tagList = await git.listTags({ fs, dir });
-      if (!tagList.includes(givenTagName)) {
-        return {
-          error: {
-            code: "FAILED_EXECUTION",
-            message: `Tag '${givenTagName}' does not exist.`,
-          },
-        };
+      const { error: DNE_error } = await assert.tagExists(
+        context,
+        givenTagName,
+      );
+      if (DNE_error) {
+        return { error: DNE_error };
       }
       // Delete tag:
       const oid = await git.resolveRef({
@@ -322,14 +464,12 @@ const gitCommandRegistry: { [ID in GitCommandID]: GitCommand<ID> } = {
     const { tagName: givenTagName } = commandInput;
     try {
       // Check that tag exists:
-      const tagList = await git.listTags({ fs, dir });
-      if (!tagList.includes(givenTagName)) {
-        return {
-          error: {
-            code: "FAILED_EXECUTION",
-            message: `Tag '${givenTagName}' does not exist.`,
-          },
-        };
+      const { error: DNE_error } = await assert.tagExists(
+        context,
+        givenTagName,
+      );
+      if (DNE_error) {
+        return { error: DNE_error };
       }
       // Show tag:
       const tag_oid = await git.resolveRef({

@@ -144,6 +144,7 @@ test("Architecture(UI): branch-list presentation is semantic and identifies the 
 });
 
 test("Architecture(UI): tag-show presentation is semantic and identifies tag metadata.", () => {
+  const timestamp = 1796348011;
   const output = terminalUIMap["tag-show"].present({
     tag: {
       kind: "annotated",
@@ -156,9 +157,10 @@ test("Architecture(UI): tag-show presentation is semantic and identifies tag met
     annotation: {
       message: "Some message is needed here.",
       tagger: { name: "Test User", email: "test@example.com" },
-      timestamp: 1796348011,
+      timestamp,
     },
   });
+  const timestampDate = new Date(timestamp * 1000);
   assert.deepEqual(output, [
     { type: "text", value: "Tag: 'release-1', type: 'annotated'." },
     { type: "text", value: "Target: 'commit', ID: '7a45cf6'." },
@@ -170,7 +172,7 @@ test("Architecture(UI): tag-show presentation is semantic and identifies tag met
     {
       type: "label-value",
       label: "Timestamp",
-      value: "'12/3/2026, 5:33:31 PM'.",
+      value: `'${timestampDate.toLocaleString()}'.`,
     },
   ]);
 });
