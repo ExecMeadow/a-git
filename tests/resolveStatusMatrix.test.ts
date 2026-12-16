@@ -6,7 +6,7 @@ import resolveStatusMatrix from "../src/engine/resolveStatusMatrix.js";
 type Status = [string, number, number, number];
 
 // Test
-test("Unit(resolveStatusMatrix): map status matrix to the arrays 'staged', 'unstaged', and 'untracked'.", () => {
+test("Unit test for resolveStatusMatrix: map status matrix to the arrays 'staged', 'unstaged', and 'untracked'.", () => {
   const unchangedFile: Status = ["A.txt", 1, 1, 1];
   const untrackedFile: Status = ["B.txt", 0, 2, 0];
   const staged_new: Status = ["C.txt", 0, 2, 2];

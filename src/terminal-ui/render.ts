@@ -89,8 +89,10 @@ export function renderProgramUsage() {
     {
       type: "label-value",
       label: "Usage",
-      value: `${program} [ <command> [--help] | <domain> [--help] ]`,
+      value: `'${program} <command>' or '${program} <domain>'.`,
     },
+    { type: "text", value: "" },
+    { type: "text", value: "Append help to any command or domain for help." },
   ]);
 }
 

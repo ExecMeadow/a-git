@@ -112,7 +112,7 @@ function spawnVgit(repo: string, ...args: string[]) {
 
 /* Test branch commands. */
 test(
-  "Integration(branch): list, create, switch, delete, and rename branches.",
+  "Integration of branch: list, create, switch, delete, and rename branches.",
   { skip },
   () => {
     const tempRepo = fs.mkdtempSync(path.join(os.tmpdir(), "vgit-test-"));
@@ -181,7 +181,7 @@ test(
 );
 
 /* Test edge cases of branch commands */
-test("Integration(branch): edge cases.", { skip }, () => {
+test("Integration of branch: edge cases.", { skip }, () => {
   const tempRepo = fs.mkdtempSync(path.join(os.tmpdir(), "vgit-test-"));
   try {
     initializeRepository(tempRepo, tempRepo);
@@ -259,7 +259,7 @@ test("Integration(branch): edge cases.", { skip }, () => {
 });
 
 /* Test tag commands. */
-test("Integration(tag): list, create, and show tags.", { skip }, () => {
+test("Integration of tag: list, create, and show tags.", { skip }, () => {
   const tempRepo = fs.mkdtempSync(path.join(os.tmpdir(), "vgit-test-"));
   try {
     initializeRepository(tempRepo, tempRepo);
@@ -361,7 +361,7 @@ test("Integration(tag): list, create, and show tags.", { skip }, () => {
 });
 
 /* Test edge cases of tag commands */
-test("Integration(tag): edge cases.", { skip }, () => {
+test("Integration of tag: edge cases.", { skip }, () => {
   const tempRepo = fs.mkdtempSync(path.join(os.tmpdir(), "vgit-test-"));
   try {
     initializeRepository(tempRepo, tempRepo);
@@ -409,7 +409,7 @@ test("Integration(tag): edge cases.", { skip }, () => {
 });
 
 /* Test stash commands. */
-test("Integration(stash): list.", { skip }, () => {
+test("Integration of stash: list stashes.", { skip }, () => {
   const tempRepo = fs.mkdtempSync(path.join(os.tmpdir(), "vgit-test-"));
   try {
     initializeRepository(tempRepo, tempRepo);
@@ -469,7 +469,7 @@ test("Integration(stash): list.", { skip }, () => {
 
 /* Test status command without remote. */
 test(
-  "Integration(status): run status when there are no remotes.",
+  "Integration of status: run status when there are no remotes.",
   { skip },
   () => {
     const tempRepo = fs.mkdtempSync(path.join(os.tmpdir(), "vgit-test-"));
@@ -520,7 +520,7 @@ test(
 
 /* Test status command with remote. */
 test(
-  "Integration(status): run status when there is a remote.",
+  "Integration of status: run status when there is a remote.",
   { skip },
   () => {
     const tempDirectory = fs.mkdtempSync(path.join(os.tmpdir(), "vgit-test-"));
@@ -580,7 +580,7 @@ test(
 );
 
 /* CLI integration */
-test("Integration(CLI): discover nested group nodes and print full command path.", () => {
+test("Integration of CLI: discover nested group nodes and print full command path.", () => {
   const tempRepo = fs.mkdtempSync(path.join(os.tmpdir(), "vgit-test-"));
   try {
     initializeRepository(tempRepo, tempRepo);
@@ -594,7 +594,7 @@ test("Integration(CLI): discover nested group nodes and print full command path.
 });
 
 /* Test CLI edge cases */
-test("Integration(CLI): edge cases.", () => {
+test("Integration of CLI: edge cases.", () => {
   const tempRepo = fs.mkdtempSync(path.join(os.tmpdir(), "vgit-test-"));
   try {
     initializeRepository(tempRepo, tempRepo);
@@ -614,7 +614,7 @@ test("Integration(CLI): edge cases.", () => {
     const missingInputs = spawnVgit(tempRepo, "tag", "create", "annotated");
     assert.match(
       missingInputs.stderr,
-      /^Error: invalid user input. Missing input value for field: 'tagName'.\nUsage: a-git tag create annotated <tag-name> <tag-message>\n$/,
+      /^Error: invalid user input. Missing input value for field: 'tagName'.\nUsage: a-git tag create annotated <tag-name-required> <tag-message-required>\n$/,
     );
     assertError(missingInputs);
 

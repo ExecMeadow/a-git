@@ -9,7 +9,7 @@ import terminalUIMap from "../src/terminal-ui/terminalUIMap.js";
 
 import { program } from "../src/cli/commandTree.js";
 
-test("Architecture(engine): reject unknown input fields.", () => {
+test("Architecture of engine: reject unknown input fields.", () => {
   const inputSchema = { branchName: { isRequired: true, isValid: () => true } };
   const result = engineVerify.isValidUserInput(
     { branchName: "feat", unexpectedField: "123" },
@@ -18,7 +18,7 @@ test("Architecture(engine): reject unknown input fields.", () => {
   assert.equal(result.error?.code, "INVALID_INPUT");
 });
 
-test("Architecture(CLI): reject duplicate command IDs across domains.", () => {
+test("Architecture of CLI: reject duplicate command IDs across domains.", () => {
   const malformedLeaf = (id: string) => ({
     type: "command",
     id,
@@ -42,7 +42,7 @@ test("Architecture(CLI): reject duplicate command IDs across domains.", () => {
   assert.equal(cliVerify.isValidCommandTree(tree).error?.code, "INVALID_ID");
 });
 
-test("Architecture(CLI): reject malformed nested command nodes.", () => {
+test("Architecture of CLI: reject malformed nested command nodes.", () => {
   const malformedLeaf = {
     type: "command",
     id: "branch-list",
@@ -66,7 +66,7 @@ test("Architecture(CLI): reject malformed nested command nodes.", () => {
   );
 });
 
-test("Architecture(CLI): reject invalid command inputs.", () => {
+test("Architecture of CLI: reject invalid command inputs.", () => {
   // Extra arguments:
   const extraArgs_1 = getUserInput("branch-list", ["some", "extra", "args"]);
   const extraArgs_2 = getUserInput("branch-rename", ["old", "new", "extra"]);
@@ -88,7 +88,7 @@ test("Architecture(CLI): reject invalid command inputs.", () => {
   assert.equal(invalidRef_3.error?.code, "INVALID_INPUT");
 });
 
-test("Architecture(CLI): reject invalid schema order.", () => {
+test("Architecture of CLI: reject invalid schema order.", () => {
   const duplicateField = ["branchName", "branchName"];
   assert.equal(
     cliVerify.isValidSchemaOrder(duplicateField, "branch-create").error?.code,
@@ -102,7 +102,7 @@ test("Architecture(CLI): reject invalid schema order.", () => {
   );
 });
 
-test("Architecture(CLI): accept an empty string as valid user input.", () => {
+test("Architecture of CLI: accept an empty string as valid user input.", () => {
   const emptyString = getUserInput("tag-create-annotated", [
     "version_1.0.0",
     "",
@@ -110,14 +110,14 @@ test("Architecture(CLI): accept an empty string as valid user input.", () => {
   assert.equal(emptyString.error, undefined);
 });
 
-test("Architecture(CLI): map CLI positionals using the command input contract.", () => {
+test("Architecture of CLI: map CLI positionals using the command input contract.", () => {
   const result = getUserInput("branch-create", ["feature/accessibility"]);
   assert.deepEqual(result, {
     userInput: { branchName: "feature/accessibility" },
   });
 });
 
-test("Architecture(UI): accept every semantic terminal-output variant.", () => {
+test("Architecture of terminal UI: accept every semantic terminal-output variant.", () => {
   const result = uiVerify.areValidTerminalOutputs([
     { type: "heading", value: "Branches" },
     { type: "label-value", label: "Usage", value: `${program} branch list` },
@@ -127,7 +127,7 @@ test("Architecture(UI): accept every semantic terminal-output variant.", () => {
   assert.deepEqual(result, {});
 });
 
-test("Architecture(UI): branch-list presentation is semantic and identifies the current branch.", () => {
+test("Architecture of terminal UI: branch-list presentation is semantic and identifies the current branch.", () => {
   const output = terminalUIMap["branch-list"].present({
     branchList: ["main", "feature/accessibility"],
     currentBranch: "main",
@@ -143,7 +143,7 @@ test("Architecture(UI): branch-list presentation is semantic and identifies the 
   ]);
 });
 
-test("Architecture(UI): tag-show presentation is semantic and identifies tag metadata.", () => {
+test("Architecture of terminal UI: tag-show presentation is semantic and identifies tag metadata.", () => {
   const timestamp = 1796348011;
   const output = terminalUIMap["tag-show"].present({
     tag: {
@@ -177,7 +177,7 @@ test("Architecture(UI): tag-show presentation is semantic and identifies tag met
   ]);
 });
 
-test("Architecture(UI): status presentation identifies the status of HEAD, remote, and working directory changes.", () => {
+test("Architecture of UI: status presentation identifies the status of HEAD, remote, and working directory changes.", () => {
   const output = terminalUIMap["status"].present({
     headStatus: { kind: "attached", branchName: "main", oid: "12de56q" },
     upToDateStatus: {
